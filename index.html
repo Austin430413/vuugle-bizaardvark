@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vuugle VR World</title>
+
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #160b2d;
+    }
+
+    #topBar {
+      position: fixed;
+      z-index: 10;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    #topBar button {
+      pointer-events: auto;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      background: #ff42bd;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #vuuglePlayer, #uploadPlayer {
+      display: none;
+      position: fixed;
+      z-index: 30;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 850px;
+      box-sizing: border-box;
+      padding: 15px;
+      background: #21143e;
+      color: white;
+      border: 3px solid #ff42bd;
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    #vuuglePlayer iframe {
+      width: 100%;
+      height: 450px;
+      border: 0;
+    }
+
+    #uploadPlayer video {
+      width: 100%;
+      max-height: 65vh;
+    }
+
+    .closeButton {
+      margin-top: 12px;
+      padding: 12px 22px;
+      background: #ff42bd;
+      color: white;
+      border: 0;
+      border-radius: 9px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #videoUpload {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      #vuuglePlayer iframe {
+        height: 250px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="topBar">
+    <button onclick="document.getElementById('videoUpload').click()">
+      ⬆ UPLOAD VIDEO
+    </button>
+    <button onclick="enterVR()">🥽 ENTER VR</button>
+  </div>
+
+  <input id="videoUpload" type="file" accept="video/*">
+
+  <!-- YouTube video player -->
+  <div id="vuuglePlayer">
+    <h2 id="videoTitle">Vuugle Video</h2>
+    <iframe
+      id="youtubeVideo"
+      src=""
+      title="Bizaardvark video"
+      allow="autoplay; encrypted-media; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+    <br>
+    <button class="closeButton" onclick="closeVuugleVideo()">
+      CLOSE VIDEO
+    </button>
+  </div>
+
+  <!-- Local video upload player -->
+  <div id="uploadPlayer">
+    <h2 id="uploadTitle">Your Uploaded Video</h2>
+    <video id="localVideo" controls></video>
+    <br>
+    <button class="closeButton" onclick="closeUploadVideo()">
+      CLOSE VIDEO
+    </button>
+  </div>
+
+  <a-scene
+    background="color: #170d30"
+    vr-mode-ui="enabled: true"
+    renderer="antialias: true">
+
+    <!-- Lighting -->
+    <a-light type="ambient" color="#ffffff" intensity="1.1"></a-light>
+    <a-light type="point" position="0 5 2" intensity="1.8" color="#ff66d4"></a-light>
+
+    <!-- Floor -->
+    <a-plane
+      rotation="-90 0 0"
+      width="30"
+      height="30"
+      color="#29164a">
+    </a-plane>
+
+    <!-- Back wall -->
+    <a-box
+      position="0 3 -7"
+      width="16"
+      height="7"
+      depth="0.3"
+      color="#47236b">
+    </a-box>
+
+    <!-- Vuugle sign -->
+    <a-plane
+      position="0 5.1 -6.78"
+      width="7"
+      height="1.5"
+      color="#ff42bd">
+    </a-plane>
+
+    <a-text
+      value="VUUUGLE"
+      position="0 5.1 -6.55"
+      align="center"
+      color="#ffffff"
+      width="12"
+      font="mozillavr">
+    </a-text>
+
+    <a-text
+      value="WELCOME TO THE VIDEO STUDIO!"
+      position="0 4.05 -6.7"
+      align="center"
+      color="#ffffff"
+      width="7">
+    </a-text>
+
+    <!-- Paige character -->
+    <a-entity position="-4 0 -3">
+      <a-cylinder
+        position="0 1.25 0"
+        radius="0.38"
+        height="0.9"
+        color="#ff70bb">
+      </a-cylinder>
+      <a-sphere
+        position="0 2 0"
+        radius="0.38"
+        color="#f3c39e">
+      </a-sphere>
+      <a-sphere
+        position="0 2.28 -0.03"
+        radius="0.4"
+        scale="1 0.5 1"
+        color="#6b3c25">
+      </a-sphere>
+      <a-text
+        value="PAIGE"
+        position="0 2.7 0"
+        align="center"
+        color="#ffffff"
+        width="4">
+      </a-text>
+    </a-entity>
+
+    <!-- Frankie character -->
+    <a-entity position="4 0 -3">
+      <a-cylinder
+        position="0 1.25 0"
+        radius="0.38"
+        height="0.9"
+        color="#48b9ee">
+      </a-cylinder>
+      <a-sphere
+        position="0 2 0"
+        radius="0.38"
+        color="#f0c39d">
+      </a-sphere>
+      <a-sphere
+        position="0 2.28 -0.03"
+        radius="0.4"
+        scale="1 0.5 1"
+        color="#54301e">
+      </a-sphere>
+      <a-text
+        value="FRANKIE"
+        position="0 2.7 0"
+        align="center"
+        color="#ffffff"
+        width="4">
+      </a-text>
+    </a-entity>
+
+    <!-- Video screen 1 -->
+    <a-entity
+      class="clickable"
+      data-number="1"
+      position="-3 2 -4.8"
+      rotation="0 0 0">
+
+      <a-plane
+        width="2.5"
+        height="1.7"
+        color="#ff42bd">
+      </a-plane>
+
+      <a-text
+        value="VIDEO 1"
+        position="0 0.35 0.02"
+        align="center"
+        color="#ffffff"
+        width="5">
+      </a-text>
+
+      <a-text
+        value="BLOBFISH"
+        position="0 -0.2 0.02"
+        align="center"
+        color="#ffffff"
+        width="4">
+      </a-text>
+
+      <a-text
+        value="CLICK TO PLAY"
+        position="0 -0.58 0.02"
+        align="center"
+        color="#fff2a8"
+        width="2.5">
+      </a-text>
+    </a-entity>
+
+    <!-- Video screen 2 -->
+    <a-entity
+      class="clickable"
+      data-number="2"
+      position="0 2 -4.8">
+
+      <a-plane
+        width="2.5"
+        height="1.7"
+        color="#8249e8">
+      </a-plane>
+
+      <a-text
+        value="VIDEO 2"
+        position="0 0.35 0.02"
+        align="center"
+        color="#ffffff"
+        width="5">
+      </a-text>
+
+      <a-text
+        value="LEMONADE STAND"
+        position="0 -0.2 0.02"
+        align="center"
+        color="#ffffff"
+        width="3.2">
+      </a-text>
+
+      <a-text
+        value="CLICK TO PLAY"
+        position="0 -0.58 0.02"
+        align="center"
+        color="#fff2a8"
+        width="2.5">
+      </a-text>
+    </a-entity>
+
+    <!-- Video screen 3 -->
+    <a-entity
+      class="clickable"
+      data-number="3"
+      position="3 2 -4.8">
+
+      <a-plane
+        width="2.5"
+        height="1.7"
+        color="#e58b28">
+      </a-plane>
+
+      <a-text
+        value="VIDEO 3"
+        position="0 0.35 0.02"
+        align="center"
+        color="#ffffff"
+        width="5">
+      </a-text>
+
+      <a-text
+        value="CHOCOLATE BANANAS"
+        position="0 -0.2 0.02"
+        align="center"
+        color="#ffffff"
+        width="3">
+      </a-text>
+
+      <a-text
+        value="CLICK TO PLAY"
+        position="0 -0.58 0.02"
+        align="center"
+        color="#fff2a8"
+        width="2.5">
+      </a-text>
+    </a-entity>
+
+    <!-- Upload button inside the 3D world -->
+    <a-entity
+      class="clickable"
+      id="worldUpload"
+      position="0 0.9 -3.2">
+
+      <a-plane
+        width="2.5"
+        height="0.8"
+        color="#ff42bd">
+      </a-plane>
+
+      <a-text
+        value="UPLOAD YOUR VIDEO"
+        position="0 0 0.02"
+        align="center"
+        color="#ffffff"
+        width="4">
+      </a-text>
+    </a-entity>
+
+    <!-- Camera and gaze cursor -->
+    <a-entity position="0 1.6 2">
+      <a-camera>
+        <a-cursor
+          fuse="true"
+          fuse-timeout="1200"
+          raycaster="objects: .clickable"
+          color="#ffffff">
+        </a-cursor>
+      </a-camera>
+    </a-entity>
+
+    <!-- Mouse cursor for desktop clicking -->
+    <a-entity
+      cursor="rayOrigin: mouse"
+      raycaster="objects: .clickable">
+    </a-entity>
+
+  </a-scene>
+
+  <script>
+    // These are the three Vuugle videos.
+    const videos = {
+      1: {
+        title: "Blobfish",
+        id: "kL-sGZ0BG5k"
+      },
+      2: {
+        title: "Lemonade Stand",
+        id: "3SMsYcJSBKc"
+      },
+      3: {
+        title: "Chocolate Bananas",
+        id: "q6R9HqS4sdg"
+      }
+    };
+
+    // Play a selected YouTube video.
+    function playVuugleVideo(number) {
+      const video = videos[number];
+
+      if (!video) return;
+
+      document.getElementById("videoTitle").textContent =
+        video.title;
+
+      document.getElementById("youtubeVideo").src =
+        "https://www.youtube-nocookie.com/embed/" +
+        video.id +
+        "?autoplay=1";
+
+      document.getElementById("vuuglePlayer").style.display =
+        "block";
+    }
+
+    // Close the YouTube player.
+    function closeVuugleVideo() {
+      document.getElementById("youtubeVideo").src = "";
+
+      document.getElementById("vuuglePlayer").style.display =
+        "none";
+    }
+
+    // Close the uploaded video player.
+    function closeUploadVideo() {
+      const player = document.getElementById("localVideo");
+
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+
+      document.getElementById("uploadPlayer").style.display =
+        "none";
+    }
+
+    // Make the 3 video screens clickable.
+    document.querySelectorAll(".clickable[data-number]").forEach(
+      function(screen) {
+        screen.addEventListener("click", function() {
+          playVuugleVideo(screen.dataset.number);
+        });
+      }
+    );
+
+    // Make the 3D upload button work.
+    document.getElementById("worldUpload").addEventListener(
+      "click",
+      function() {
+        document.getElementById("videoUpload").click();
+      }
+    );
+
+    // Play a video selected from your computer.
+    document.getElementById("videoUpload").addEventListener(
+      "change",
+      function(event) {
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        const video = document.getElementById("localVideo");
+
+        video.src = URL.createObjectURL(file);
+
+        document.getElementById("uploadTitle").textContent =
+          file.name;
+
+        document.getElementById("uploadPlayer").style.display =
+          "block";
+
+        video.play().catch(function() {
+          // The user can press Play if autoplay is blocked.
+        });
+      }
+    );
+
+    // Enter Cardboard or another supported VR headset.
+    function enterVR() {
+      const scene = document.querySelector("a-scene");
+
+      if (scene && scene.enterVR) {
+        scene.enterVR();
+      }
+    }
+  </script>
+
+</body>
+</html>
